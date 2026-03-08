@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package meshsim;
+
+option go_package = "github.com/saimanojdogiparthi/mesh-sim/proto/meshpb";
+
+service MeshNode {
+  // HandleRequest simulates processing an incoming request.
+  // The node may call downstream dependencies before responding.
+  rpc HandleRequest(NodeRequest) returns (NodeResponse);
+
+  // HealthCheck returns whether this node is accepting traffic.
+  rpc HealthCheck(HealthCheckRequest) returns (HealthCheckResponse);
+}
+
+message NodeRequest {
+  string request_id = 1;
+  string source     = 2;
+  int32  hop_count  = 3;
+}
+
+message NodeResponse {
+  string node_name                        = 1;
+  int64  latency_ms                       = 2;
+  bool   success                          = 3;
+  string error_message                    = 4;
+  repeated NodeResponse downstream_responses = 5;
+}
+
+message HealthCheckRequest {}
+
+message HealthCheckResponse {
+  string node_name = 1;
+  bool   healthy   = 2;
+}

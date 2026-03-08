@@ -1,0 +1,72 @@
+mesh:
+  max_hop_count: 10
+
+  metrics:
+    port: 9090
+
+  services:
+    - name: api-gateway
+      failure_rate: 0.01
+      latency_ms: 5
+      latency_jitter_ms: 2
+      dependencies:
+        - user-service
+        - order-service
+
+    - name: user-service
+      failure_rate: 0.05
+      latency_ms: 15
+      latency_jitter_ms: 5
+      dependencies:
+        - user-db
+
+    - name: user-db
+      failure_rate: 0.02
+      latency_ms: 3
+      latency_jitter_ms: 1
+      dependencies: []
+
+    - name: order-service
+      failure_rate: 0.03
+      latency_ms: 20
+      latency_jitter_ms: 8
+      dependencies:
+        - inventory-service
+        - payment-service
+
+    - name: inventory-service
+      failure_rate: 0.04
+      latency_ms: 10
+      latency_jitter_ms: 3
+      dependencies:
+        - inventory-db
+
+    - name: inventory-db
+      failure_rate: 0.01
+      latency_ms: 2
+      latency_jitter_ms: 1
+      dependencies: []
+
+    - name: payment-service
+      failure_rate: 0.08
+      latency_ms: 50
+      latency_jitter_ms: 20
+      dependencies: []
+
+  circuit_breaker:
+    failure_threshold: 5
+    success_threshold: 3
+    timeout_seconds: 30
+
+  retry:
+    max_attempts: 3
+    initial_backoff_ms: 100
+    max_backoff_ms: 2000
+    backoff_multiplier: 2.0
+    jitter_fraction: 0.1
+    retry_budget_percent: 20
+
+  traffic:
+    rps: 50
+    duration_seconds: 120
+    entry_point: api-gateway

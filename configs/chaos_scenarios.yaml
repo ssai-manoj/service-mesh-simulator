@@ -1,0 +1,26 @@
+scenarios:
+  - name: payment-outage
+    description: "Payment service goes down for 30 seconds"
+    target: payment-service
+    fault:
+      type: crash
+    start_after_seconds: 15
+    duration_seconds: 30
+
+  - name: slow-database
+    description: "User DB becomes very slow"
+    target: user-db
+    fault:
+      type: latency
+      extra_latency_ms: 500
+    start_after_seconds: 25
+    duration_seconds: 20
+
+  - name: flaky-inventory
+    description: "Inventory starts failing 50% of requests"
+    target: inventory-service
+    fault:
+      type: error_rate
+      failure_rate: 0.50
+    start_after_seconds: 40
+    duration_seconds: 25
